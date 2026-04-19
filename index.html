@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zdravý nákup — Rodinný plánovač</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sage:        #4A7C59;
+  --sage-dark:   #2E5239;
+  --sage-light:  #EAF2EC;
+  --sage-mid:    #7BAF8A;
+  --cream:       #FAF7F2;
+  --cream2:      #F2EDE4;
+  --cream3:      #E8E0D3;
+  --ink:         #1C1A17;
+  --ink2:        #5A5349;
+  --ink3:        #9A9188;
+  --amber:       #C47A2B;
+  --amber-light: #FDF4E7;
+  --rust:        #B85C38;
+  --rust-light:  #FAEEE9;
+  --sky:         #2D6B8A;
+  --sky-light:   #E8F2F8;
+  --card-bg:     #FFFFFF;
+  --border:      rgba(28,26,23,.09);
+  --border2:     rgba(28,26,23,.05);
+  --r:           14px;
+  --r-sm:        8px;
+  --shadow:      0 1px 12px rgba(28,26,23,.06), 0 4px 24px rgba(28,26,23,.04);
+  --shadow-lg:   0 8px 48px rgba(28,26,23,.10);
+}
+
+html { font-size: 15px; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ─── LAYOUT ─── */
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  background: var(--sage-dark);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-top {
+  padding: 2rem 1.75rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.logo-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.12);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+}
+.logo-sub { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 2px; }
+
+.config-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.08);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,.7);
+  margin-bottom: 6px;
+}
+.config-pill span { font-size: 14px; }
+
+.nav-section { padding: 1.25rem 1rem; flex: 1; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+  padding: 0 .75rem;
+  margin-bottom: .5rem;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: none;
+  color: rgba(255,255,255,.6);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  transition: all .18s;
+  margin-bottom: 2px;
+}
+.nav-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-btn.active { background: rgba(255,255,255,.15); color: #fff; font-weight: 500; }
+.nav-btn .ni { font-size: 16px; width: 22px; text-align: center; }
+
+.profiles-section {
+  padding: 1.25rem 1.75rem 2rem;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.profiles-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+  margin-bottom: .75rem;
+}
+
+.profile-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.profile-row:last-child { border-bottom: none; }
+.p-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  background: rgba(255,255,255,.1);
+}
+.p-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.85); }
+.p-goal { font-size: 11px; color: rgba(255,255,255,.4); }
+
+/* ─── MAIN ─── */
+.main {
+  padding: 2.5rem 2.75rem;
+  overflow-y: auto;
+  max-width: 960px;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; animation: fadeUp .3s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-header { margin-bottom: 2rem; }
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: .35rem;
+}
+.page-sub { font-size: 14px; color: var(--ink2); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+.card-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 1rem;
+}
+
+/* ─── UPLOAD ─── */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--r);
+  padding: 2.75rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: var(--cream);
+}
+.drop-zone:hover, .drop-zone.over {
+  border-color: var(--sage-mid);
+  background: var(--sage-light);
+}
+.dz-icon { font-size: 44px; margin-bottom: .75rem; }
+.dz-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; color: var(--ink); margin-bottom: .35rem;
+}
+.dz-sub { font-size: 13px; color: var(--ink2); }
+#fileInput { display: none; }
+
+.file-chip {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--sage-light);
+  border: 1px solid rgba(74,124,89,.2);
+  border-radius: var(--r-sm);
+  padding: .875rem 1.125rem;
+  margin-top: .75rem;
+}
+.fc-icon { font-size: 28px; }
+.fc-name { font-size: 14px; font-weight: 500; color: var(--sage-dark); }
+.fc-size { font-size: 12px; color: var(--ink2); margin-top: 1px; }
+.fc-remove {
+  margin-left: auto; padding: 5px 12px;
+  border: 1px solid rgba(74,124,89,.3);
+  border-radius: 20px; font-size: 12px; font-weight: 500;
+  background: none; cursor: pointer; color: var(--sage);
+  font-family: 'Outfit', sans-serif; transition: all .15s;
+}
+.fc-remove:hover { background: var(--sage); color: #fff; }
+
+/* ─── SEASON ─── */
+.season-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.season-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1rem .75rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--cream2);
+  transition: all .2s;
+  font-family: 'Outfit', sans-serif;
+}
+.season-card:hover { border-color: var(--sage-mid); }
+.season-card.active { background: var(--sage); border-color: var(--sage); color: #fff; }
+.sc-emoji { font-size: 24px; display: block; margin-bottom: .35rem; }
+.sc-label { font-size: 13px; font-weight: 500; }
+
+/* ─── BUDGET ─── */
+.budget-row { display: flex; align-items: center; gap: 1.25rem; }
+input[type=range] {
+  flex: 1; -webkit-appearance: none; height: 5px;
+  border-radius: 3px; background: var(--cream2); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--sage);
+  cursor: pointer; box-shadow: 0 2px 8px rgba(74,124,89,.3);
+  transition: transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.budget-display {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 600; min-width: 120px; text-align: right;
+}
+
+/* ─── GENERATE ─── */
+.gen-btn {
+  width: 100%; padding: 17px;
+  border-radius: 12px; border: none;
+  background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 600;
+  cursor: pointer; margin-top: .5rem;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all .22s;
+  box-shadow: 0 4px 20px rgba(46,82,57,.25);
+}
+.gen-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(46,82,57,.3); }
+.gen-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.gen-btn .sparkle { font-size: 20px; }
+
+/* ─── API KEY BANNER ─── */
+.api-banner {
+  background: var(--amber-light);
+  border: 1px solid rgba(196,122,43,.25);
+  border-radius: var(--r-sm);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.api-banner-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.api-banner-text { font-size: 13px; color: var(--amber); line-height: 1.5; }
+.api-banner-text strong { font-weight: 600; }
+.api-key-input {
+  width: 100%; padding: 9px 12px; margin-top: 8px;
+  border: 1px solid rgba(196,122,43,.35);
+  border-radius: 8px; font-size: 13px; font-family: monospace;
+  background: #fff; color: var(--ink); outline: none;
+}
+.api-key-input:focus { border-color: var(--amber); }
+.api-save-btn {
+  margin-top: 6px; padding: 7px 16px;
+  background: var(--amber); color: #fff;
+  border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: 'Outfit', sans-serif;
+}
+
+/* ─── LOADING ─── */
+.loading-wrap {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem; gap: 1.25rem; text-align: center;
+}
+.loader {
+  width: 48px; height: 48px;
+  border: 3px solid var(--cream2);
+  border-top-color: var(--sage);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; color: var(--ink);
+}
+.loading-steps { font-size: 13px; color: var(--ink2); min-height: 20px; }
+.prog-track { width: 240px; height: 4px; background: var(--cream2); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--sage-mid); border-radius: 2px; transition: width 1s ease; }
+
+/* ─── STATS ─── */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.stat-box {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 1rem 1.125rem;
+  box-shadow: var(--shadow);
+}
+.stat-lbl { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); margin-bottom: .2rem; }
+.stat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; }
+.stat-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+/* ─── SHOPPING LIST ─── */
+.cat-row {
+  display: flex; align-items: center; gap: 10px;
+  margin: 1.25rem 0 .5rem;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--ink3);
+}
+.cat-row::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.shop-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--border2);
+  transition: opacity .18s;
+}
+.shop-row:last-child { border-bottom: none; }
+.shop-row.ticked { opacity: .4; }
+.shop-row.ticked .sr-name { text-decoration: line-through; }
+
+.tick-box {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--cream); transition: all .15s;
+}
+.tick-box.on { background: var(--sage); border-color: var(--sage); }
+.tick-box.on::after {
+  content: ''; width: 5px; height: 9px;
+  border: 2px solid #fff; border-top: none; border-left: none;
+  transform: rotate(45deg) translateY(-1px); display: block;
+}
+
+.sr-name { flex: 1; font-size: 14px; font-weight: 500; }
+.sr-amt { font-size: 13px; color: var(--ink2); min-width: 80px; }
+.sr-price { font-size: 13px; font-weight: 600; min-width: 60px; text-align: right; }
+
+.src-tag {
+  padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600;
+  margin-left: 6px; display: inline-flex;
+}
+.src-letak  { background: var(--sage-light);  color: var(--sage-dark); }
+.src-sezonni{ background: var(--amber-light); color: var(--amber); }
+.src-extra  { background: var(--sky-light);   color: var(--sky); }
+
+.total-stripe {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--sage-dark); color: #fff;
+  border-radius: var(--r-sm); padding: 1rem 1.5rem; margin-top: .75rem;
+}
+.ts-label { font-size: 13px; opacity: .7; }
+.ts-val { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 600; }
+
+/* ─── PRINT BTN ─── */
+.print-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg); color: var(--ink);
+  font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .18s; margin-bottom: 1.25rem;
+}
+.print-btn:hover { border-color: var(--sage); color: var(--sage); background: var(--sage-light); }
+
+/* ─── RECIPES ─── */
+.day-block { margin-bottom: 2rem; }
+.day-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 600;
+  color: var(--ink); margin-bottom: .875rem;
+  padding-bottom: .625rem;
+  border-bottom: 2px solid var(--sage-light);
+}
+.meal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.meal-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.25rem;
+  cursor: pointer; transition: all .2s;
+  position: relative; overflow: hidden;
+}
+.meal-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.meal-card.breakfast::before { background: linear-gradient(90deg, #F4A261, #E9C46A); }
+.meal-card.dinner::before   { background: linear-gradient(90deg, var(--sage-mid), var(--sage-dark)); }
+.meal-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+.mc-type {
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: .4rem; display: flex; align-items: center; gap: 5px;
+}
+.mc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 600; margin-bottom: .25rem;
+}
+.mc-meta { font-size: 12px; color: var(--ink2); margin-bottom: .625rem; }
+.mc-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.mc-tag {
+  padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 500;
+  background: var(--cream2); color: var(--ink2);
+}
+
+.mc-detail { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); }
+.mc-detail.open { display: block; animation: fadeUp .2s ease; }
+
+.step-list { margin-bottom: .875rem; }
+.step-item { display: flex; gap: 9px; font-size: 13px; color: var(--ink2); padding: 4px 0; }
+.step-n {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sage-light); color: var(--sage-dark);
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+
+.portions-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.portion-box {
+  background: var(--cream); border-radius: 8px; padding: .625rem .75rem;
+}
+.pb-who { font-size: 10px; font-weight: 600; color: var(--ink3); margin-bottom: 3px; }
+.pb-desc { font-size: 12px; color: var(--ink); line-height: 1.4; }
+
+/* ─── TIPS ─── */
+.tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.tip-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.5rem; box-shadow: var(--shadow);
+}
+.tip-icon { font-size: 30px; margin-bottom: .75rem; }
+.tip-title { font-family: 'Playfair Display', serif; font-size: 17px; margin-bottom: .5rem; }
+.tip-body { font-size: 13px; color: var(--ink2); line-height: 1.65; }
+
+.season-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .75rem; }
+.st { padding: 5px 12px; border-radius: 20px; background: var(--sage-light); color: var(--sage-dark); font-size: 13px; font-weight: 500; }
+
+/* ─── EMPTY ─── */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 4rem 2rem; text-align: center; color: var(--ink2);
+}
+.empty-icon { font-size: 52px; margin-bottom: 1rem; opacity: .35; }
+.empty-title { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: .5rem; color: var(--ink); }
+.empty-sub { font-size: 13px; }
+
+/* ─── ALERTS ─── */
+.alert {
+  padding: .875rem 1.125rem; border-radius: var(--r-sm);
+  font-size: 13px; margin-bottom: 1rem;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.alert-err  { background: var(--rust-light); color: var(--rust);   border: 1px solid rgba(184,92,56,.2); }
+.alert-ok   { background: var(--sage-light); color: var(--sage-dark); border: 1px solid rgba(74,124,89,.2); }
+.alert-warn { background: var(--amber-light); color: var(--amber);  border: 1px solid rgba(196,122,43,.2); }
+.al-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ─── PRINT STYLES ─── */
+@media print {
+  body { background: #fff; font-size: 12px; }
+  .layout { display: block; }
+  .sidebar { display: none; }
+  .main { padding: 0; max-width: 100%; }
+  .screen { display: none !important; }
+  .screen.active { display: none !important; }
+  #print-area { display: block !important; }
+  .no-print { display: none !important; }
+  .page-break { page-break-before: always; }
+}
+
+#print-area {
+  display: none;
+  font-family: 'Outfit', sans-serif;
+}
+
+@media print {
+  #print-area { display: block; }
+}
+
+.print-header {
+  text-align: center;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 2px solid #2E5239;
+  margin-bottom: 1.5rem;
+}
+.print-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 600; color: #2E5239;
+}
+.print-header p { font-size: 13px; color: #5A5349; margin-top: .25rem; }
+
+.print-categories { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.print-cat-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: #4A7C59;
+  border-bottom: 1px solid #EAF2EC; padding-bottom: .35rem;
+  margin-bottom: .5rem;
+}
+.print-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 0; border-bottom: 1px dotted #E8E0D3; font-size: 13px;
+}
+.print-item:last-child { border-bottom: none; }
+.pi-check { width: 14px; height: 14px; border: 1.5px solid #9A9188; border-radius: 3px; margin-right: 8px; display: inline-block; flex-shrink: 0; }
+.pi-name { flex: 1; }
+.pi-amt { color: #5A5349; font-size: 12px; margin: 0 8px; }
+.pi-price { font-weight: 600; min-width: 50px; text-align: right; }
+.print-total {
+  display: flex; justify-content: space-between;
+  background: #2E5239; color: #fff;
+  padding: .75rem 1rem; border-radius: 6px; margin-top: 1.25rem;
+  font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-mark">
+        <div class="logo-icon">🥗</div>
+        <div>
+          <div class="logo-text">Zdravý nákup</div>
+          <div class="logo-sub">Rodinný plánovač</div>
+        </div>
+      </div>
+      <div class="config-pill"><span>🏪</span> Lidl / Penny</div>
+      <div class="config-pill"><span>💰</span> 1 500–2 500 Kč/týden</div>
+      <div class="config-pill"><span>☀️</span> <span id="sidebarSeason">Léto</span></div>
+      <div class="config-pill" id="keyStatus" style="cursor:pointer;justify-content:space-between" onclick="showKeyEditor()">
+        <span>🔑</span> <span id="keyStatusText">Klíč nezadán</span>
+        <span style="font-size:10px;opacity:.6">změnit</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Navigace</div>
+      <button class="nav-btn active" onclick="goTo('setup',this)"><span class="ni">⚙️</span> Nastavení plánu</button>
+      <button class="nav-btn" onclick="goTo('nakup',this)"><span class="ni">🛒</span> Nákupní seznam</button>
+      <button class="nav-btn" onclick="goTo('recepty',this)"><span class="ni">🍽️</span> Recepty na týden</button>
+      <button class="nav-btn" onclick="goTo('tipy',this)"><span class="ni">💡</span> Výživové tipy</button>
+    </div>
+
+    <div class="profiles-section">
+      <div class="profiles-label">Profily rodiny</div>
+      <div class="profile-row">
+        <div class="p-avatar">💪</div>
+        <div><div class="p-name">Vy</div><div class="p-goal">nabírání svalů · více kalorií</div></div>
+      </div>
+      <div class="profile-row">
+        <div class="p-avatar">🌸</div>
+        <div><div class="p-name">Partnerka</div><div class="p-goal">hubnutí · méně kalorií</div></div>
+      </div>
+      <div class="profile-row">
+        <div class="p-avatar">🧒</div>
+        <div><div class="p-name">Dítě</div><div class="p-goal">3 roky · jemné porce</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- SETUP SCREEN -->
+    <div id="s-setup" class="screen active">
+      <div class="page-header">
+        <h1 class="page-title">Nastavení plánu</h1>
+        <p class="page-sub">Nahrajte leták, nastavte sezónu a nechte AI sestavit celý týdenní plán automaticky.</p>
+      </div>
+
+      <!-- API KEY MODAL OVERLAY -->
+      <div id="keyOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:2rem;max-width:440px;width:90%;box-shadow:0 24px 80px rgba(0,0,0,.2);">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:600;margin-bottom:.5rem;">🔑 API klíč</div>
+          <p style="font-size:13px;color:#5A5349;margin-bottom:1.25rem;line-height:1.6">Klíč se ukládá jen lokálně ve vašem prohlížeči. Získáte ho zdarma na <strong>console.anthropic.com</strong> → API Keys → Create Key.</p>
+          <input id="apiKeyInput" type="text" placeholder="sk-ant-api03-..." style="width:100%;padding:10px 14px;border:1.5px solid rgba(28,26,23,.15);border-radius:10px;font-size:13px;font-family:monospace;outline:none;color:#1C1A17;background:#FAF7F2;margin-bottom:.75rem;">
+          <div style="display:flex;gap:8px;">
+            <button onclick="saveApiKey()" style="flex:1;padding:11px;background:#2E5239;color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">Uložit klíč</button>
+            <button onclick="closeKeyEditor()" style="padding:11px 16px;background:#F2EDE4;color:#5A5349;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;">Zrušit</button>
+          </div>
+          <div id="keyError" style="display:none;margin-top:.75rem;padding:.625rem .875rem;background:#FAEEE9;color:#B85C38;border-radius:8px;font-size:13px;"></div>
+        </div>
+      </div>
+
+      <!-- API KEY BANNER (shown when no key) -->
+      <div class="api-banner" id="apiBanner">
+        <div class="api-banner-icon">🔑</div>
+        <div class="api-banner-text">
+          <strong>Zadejte váš Anthropic API klíč</strong> pro automatické generování.
+          Klíč se ukládá jen lokálně ve vašem prohlížeči.<br>
+          <button class="api-save-btn" onclick="showKeyEditor()" style="margin-top:8px">Zadat API klíč →</button>
+        </div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="card">
+        <div class="card-label">Leták obchodu (volitelné)</div>
+        <div class="drop-zone" id="dropZone"
+          onclick="document.getElementById('fileInput').click()"
+          ondragover="event.preventDefault();this.classList.add('over')"
+          ondragleave="this.classList.remove('over')"
+          ondrop="handleDrop(event)">
+          <div class="dz-icon">🗞️</div>
+          <div class="dz-title">Přetáhněte leták nebo klikněte</div>
+          <div class="dz-sub">PDF nebo obrázek · AI ho přečte a zahrne aktuální slevy</div>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileInput(event)">
+        <div id="fileChip" style="display:none"></div>
+        <p style="margin-top:.75rem;font-size:12px;color:var(--ink3);text-align:center">— nebo pokračujte bez letáku, použijeme typické nabídky Lidlu —</p>
+      </div>
+
+      <!-- SEASON -->
+      <div class="card">
+        <div class="card-label">Sezóna</div>
+        <div class="season-grid">
+          <button class="season-card" onclick="setSeason(this,'jaro')"><span class="sc-emoji">🌱</span><span class="sc-label">Jaro</span></button>
+          <button class="season-card active" onclick="setSeason(this,'léto')"><span class="sc-emoji">☀️</span><span class="sc-label">Léto</span></button>
+          <button class="season-card" onclick="setSeason(this,'podzim')"><span class="sc-emoji">🍂</span><span class="sc-label">Podzim</span></button>
+          <button class="season-card" onclick="setSeason(this,'zima')"><span class="sc-emoji">❄️</span><span class="sc-label">Zima</span></button>
+        </div>
+      </div>
+
+      <!-- BUDGET -->
+      <div class="card">
+        <div class="card-label">Týdenní rozpočet</div>
+        <div class="budget-row">
+          <input type="range" min="1000" max="4000" step="100" value="2000" id="budgetSlider"
+            oninput="budget=+this.value;document.getElementById('budgetDisplay').textContent=budget.toLocaleString('cs-CZ')+'\u202fKč'">
+          <div class="budget-display" id="budgetDisplay">2&nbsp;000&nbsp;Kč</div>
+        </div>
+        <p style="font-size:12px;color:var(--ink3);margin-top:.5rem">2 dospělí + dítě · Lidl / Penny · bez dietních omezení</p>
+      </div>
+
+      <button class="gen-btn no-print" id="genBtn" onclick="generate()">
+        <span class="sparkle">✨</span> Vygenerovat týdenní plán pomocí AI
+      </button>
+    </div>
+
+    <!-- NAKUP SCREEN -->
+    <div id="s-nakup" class="screen">
+      <div class="page-header">
+        <h1 class="page-title">Nákupní seznam</h1>
+        <p class="page-sub" id="nakupSub">Vygenerujte plán na záložce Nastavení.</p>
+      </div>
+      <div id="nakupContent">
+        <div class="empty"><div class="empty-icon">🛒</div><div class="empty-title">Zatím prázdné</div><div class="empty-sub">Vygenerujte plán a seznam se sestaví automaticky.</div></div>
+      </div>
+    </div>
+
+    <!-- RECEPTY SCREEN -->
+    <div id="s-recepty" class="screen">
+      <div class="page-header">
+        <h1 class="page-title">Recepty na týden</h1>
+        <p class="page-sub">Snídaně + večeře přizpůsobené každému. Kliknutím rozbalíte recept.</p>
+      </div>
+      <div id="receptyContent">
+        <div class="empty"><div class="empty-icon">🍽️</div><div class="empty-title">Zatím prázdné</div><div class="empty-sub">Vygenerujte plán a recepty se načtou automaticky.</div></div>
+      </div>
+    </div>
+
+    <!-- TIPY SCREEN -->
+    <div id="s-tipy" class="screen">
+      <div class="page-header">
+        <h1 class="page-title">Výživové tipy</h1>
+        <p class="page-sub">Jak jíst zdravě, šetřit a vařit pro celou rodinu najednou.</p>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card"><div class="tip-icon">💪</div><h3 class="tip-title">Nabírání svalů — vy</h3><p class="tip-body">Cíl 2–2,5 g bílkovin na kg váhy denně. Vejce, kuřecí, tvaroh, luštěniny, řecký jogurt. Sacharidy nevylučujte — jsou klíčové pro regeneraci a růst. Jezte větší porce, zejména po tréninku.</p></div>
+        <div class="tip-card"><div class="tip-icon">🌸</div><h3 class="tip-title">Hubnutí — partnerka</h3><p class="tip-body">Sytost přes vlákninu a bílkoviny. Méně sacharidů večer, víc zeleniny jako příloha. Nejde o hladovění — polévky a dušená zelenina zasytí při nízkém kalorickém příjmu.</p></div>
+        <div class="tip-card"><div class="tip-icon">🧒</div><h3 class="tip-title">Výživa dítěte</h3><p class="tip-body">Pestrá strava bez zbytečného cukru a soli. Porce jsou asi 1/3 dospělé. Malé děti regulují příjem samy — nenutit dojídat. Mléčné, ovoce, zelenina, celozrnné každý den.</p></div>
+        <div class="tip-card"><div class="tip-icon">💰</div><h3 class="tip-title">Šetřit a jíst zdravě</h3><p class="tip-body">Sezóní zelenina je 30–50 % levnější. Vejce jsou nejlevnější bílkovina. Luštěniny jsou syté a levné. Batch cooking o víkendu ušetří čas i peníze. Mražená zelenina je plnohodnotná.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sezóní potraviny — léto</div>
+        <div class="season-tags">
+          <span class="st">🍅 Rajčata</span><span class="st">🥒 Okurky</span><span class="st">🫑 Papriky</span>
+          <span class="st">🥬 Cuketa</span><span class="st">🌽 Kukuřice</span><span class="st">🫐 Borůvky</span>
+          <span class="st">🍓 Maliny</span><span class="st">🍑 Broskve</span><span class="st">🍒 Třešně</span>
+          <span class="st">🌿 Bazalka</span><span class="st">🧅 Cibule</span><span class="st">🥗 Salát</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Batch cooking — tip pro neděli</div>
+        <p style="font-size:14px;color:var(--ink2);line-height:1.7">Uvařte o víkendu velké množství rýže, quinoy nebo čočky. Upečte celou dávku kuřete. Z těchto základů pak každý večer během 10 minut sestavíte různá jídla — každý dostane porci přizpůsobenou jeho cíli.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PRINT AREA (hidden, shown only on print) -->
+<div id="print-area">
+  <div class="print-header">
+    <h1>🥗 Zdravý nákup — Nákupní seznam</h1>
+    <p id="printMeta"></p>
+  </div>
+  <div class="print-categories" id="printCategories"></div>
+  <div class="print-total" id="printTotal"></div>
+</div>
+
+<script>
+// ─── STATE ───
+var season = 'léto';
+var budget = 2000;
+var apiKey = localStorage.getItem('zn_apikey') || '';
+var uploadedFile = null;
+var uploadedB64 = null;
+var ticked = {};
+var planData = null;
+
+// ─── INIT ───
+// ─── API KEY ───
+function updateKeyStatus() {
+  var stored = localStorage.getItem('zn_apikey') || '';
+  apiKey = stored;
+  var st = document.getElementById('keyStatusText');
+  var banner = document.getElementById('apiBanner');
+  if (stored && stored.startsWith('sk-ant-')) {
+    if (st) st.textContent = stored.slice(0,12) + '…';
+    if (banner) banner.style.display = 'none';
+  } else {
+    if (st) st.textContent = 'Klíč nezadán';
+    if (banner) banner.style.display = 'flex';
+  }
+}
+
+function showKeyEditor() {
+  var overlay = document.getElementById('keyOverlay');
+  var input = document.getElementById('apiKeyInput');
+  var err = document.getElementById('keyError');
+  if (input) input.value = localStorage.getItem('zn_apikey') || '';
+  if (err) err.style.display = 'none';
+  if (overlay) { overlay.style.display = 'flex'; setTimeout(()=>input&&input.focus(),50); }
+}
+
+function closeKeyEditor() {
+  document.getElementById('keyOverlay').style.display = 'none';
+}
+
+function saveApiKey() {
+  var val = document.getElementById('apiKeyInput').value.trim();
+  var err = document.getElementById('keyError');
+  if (!val) { if(err){err.style.display='block';err.textContent='Zadejte klíč.';} return; }
+  if (!val.startsWith('sk-ant-')) { if(err){err.style.display='block';err.textContent='Klíč musí začínat sk-ant-';} return; }
+  localStorage.setItem('zn_apikey', val);
+  apiKey = val;
+  closeKeyEditor();
+  updateKeyStatus();
+}
+
+// Close overlay on background click
+document.getElementById('keyOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeKeyEditor();
+});
+
+updateKeyStatus();
+
+// ─── NAV ───
+function goTo(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─── SEASON ───
+function setSeason(el, s) {
+  document.querySelectorAll('.season-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  season = s;
+  const labels = { jaro: 'Jaro', léto: 'Léto', podzim: 'Podzim', zima: 'Zima' };
+  document.getElementById('sidebarSeason').textContent = labels[s];
+}
+
+// ─── FILE ───
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('over');
+  var f = e.dataTransfer.files[0];
+  if (f) processFile(f);
+}
+function handleFileInput(e) { if (e.target.files[0]) processFile(e.target.files[0]); }
+function processFile(f) {
+  uploadedFile = f;
+  var reader = new FileReader();
+  reader.onload = e => { uploadedB64 = e.target.result.split(',')[1]; };
+  reader.readAsDataURL(f);
+  document.getElementById('dropZone').style.display = 'none';
+  var chip = document.getElementById('fileChip');
+  chip.style.display = 'flex';
+  chip.className = 'file-chip';
+  chip.innerHTML = `<div class="fc-icon">📄</div><div><div class="fc-name">${f.name}</div><div class="fc-size">${Math.round(f.size/1024)} KB · připraven k analýze</div></div><button class="fc-remove" onclick="removeFile()">Odebrat</button>`;
+}
+function removeFile() {
+  uploadedFile = null; uploadedB64 = null;
+  document.getElementById('fileChip').style.display = 'none';
+  document.getElementById('dropZone').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+}
+
+// ─── GENERATE ───
+async function generate() {
+  if (!apiKey) {
+    alert('Nejprve zadejte Anthropic API klíč v banneru nahoře.');
+    return;
+  }
+  var btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loader" style="width:22px;height:22px;border-width:2px"></div> Generuji plán...';
+
+  // Show loading states
+  document.getElementById('nakupContent').innerHTML = loadingHTML('Sestavuji nákupní seznam…');
+  document.getElementById('receptyContent').innerHTML = loadingHTML('Vytvářím recepty…');
+
+  // Switch to nakup
+  goTo('nakup', document.querySelectorAll('.nav-btn')[1]);
+
+  // Animate progress
+  var msgs = ['Analyzuji letákové ceny…', 'Přizpůsobuji porce pro každého…', 'Vybírám sezóní potraviny…', 'Sestavuji nákupní seznam…'];
+  var mi = 0;
+  var tick = setInterval(() => {
+    var el = document.getElementById('loadMsg');
+    if (el) el.textContent = msgs[mi % msgs.length];
+    var prog = document.getElementById('loadProg');
+    if (prog) prog.style.width = Math.min(90, (mi + 1) * 22) + '%';
+    mi++;
+  }, 1800);
+
+  try {
+    var data = await callClaude();
+    clearInterval(tick);
+    planData = data;
+    renderShopping(data.shopping_list || []);
+    renderRecipes(data.recipes || []);
+    btn.disabled = false;
+    btn.innerHTML = '<span class="sparkle">✨</span> Aktualizovat plán';
+  } catch(err) {
+    clearInterval(tick);
+    document.getElementById('nakupContent').innerHTML = `<div class="alert alert-err" style="flex-direction:column;gap:6px">
+      <div style="display:flex;gap:8px"><span class="al-icon">⚠️</span><div><strong>Chyba při generování</strong></div></div>
+      <div style="font-size:12px;font-family:monospace;background:rgba(0,0,0,.06);padding:.5rem;border-radius:6px;word-break:break-all;margin-top:4px">${err.message}</div>
+      <div style="font-size:12px;margin-top:4px">Zkontrolujte API klíč — musí začínat <code>sk-ant-</code></div>
+    </div>`;
+    btn.disabled = false;
+    btn.innerHTML = '<span class="sparkle">✨</span> Zkusit znovu';
+  }
+}
+
+function loadingHTML(msg) {
+  return `<div class="loading-wrap">
+    <div class="loader"></div>
+    <div class="loading-title">${msg}</div>
+    <div class="loading-steps" id="loadMsg">Připravuji dotaz pro AI…</div>
+    <div class="prog-track"><div class="prog-fill" id="loadProg" style="width:5%"></div></div>
+  </div>`;
+}
+
+// ─── CLAUDE API ───
+async function callClaude() {
+  var prompt = `Jsi výživový poradce pro českou rodinu: muž (nabírá svaly, potřebuje více bílkovin a kalorií), žena (hubne, méně kalorií, více zeleniny a vlákniny), dítě 3 roky (jemné jídlo bez koření, malé porce).
+
+Obchod: Lidl / Penny. Sezóna: ${season}. Rozpočet: ${budget} Kč/týden. Bez dietních omezení. Preferuj sezóní potraviny.
+
+Vytvoř plán: 7 dní × snídaně + večeře. Obědy vynech (muž není doma).
+
+Vrať POUZE validní JSON bez markdown a bez backtick\u016f:
+{"shopping_list":[{"name":"string","amount":"string","price_czk":number,"source":"letak|extra|sezonni","category":"bilkoviny|zelenina|ovoce|mlecne|obiloviny|ostatni"}],"recipes":[{"day":"Pondělí","meal":"snídaně","title":"string","time_min":number,"tags":["string"],"steps":["string"],"persons":{"muz":"string","zena":"string","dite":"string"}}]}
+
+Požadavky: 15–22 položek, celková cena max ${budget} Kč, recepty max 5 kroků, tagy: rychlé/vysokobílkovinné/lehké/nízkosacharidové/děti/sezóní/levné.`;
+
+  var msgs;
+  if (uploadedB64 && uploadedFile) {
+    var mt = uploadedFile.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg';
+    msgs = [{ role: 'user', content: [
+      { type: mt === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: mt, data: uploadedB64 } },
+      { type: 'text', text: 'Toto je leták z obchodu. Zahrň aktuální slevy do plánu.\n\n' + prompt }
+    ]}];
+  } else {
+    msgs = [{ role: 'user', content: prompt }];
+  }
+
+  var resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 4000, messages: msgs })
+  });
+
+  var d = await resp.json();
+  if (d.error) throw new Error('API chyba: ' + d.error.message + ' (typ: ' + d.error.type + ')');
+  if (!d.content || !d.content.length) throw new Error('Prazdna odpoved od API: ' + JSON.stringify(d));
+  var text = d.content.map(i => i.text || '').join('').replace(/```json|```/g, '').trim();
+  var start = text.indexOf('{'); var end = text.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('JSON nenalezen. Odpoved: ' + text.substring(0,200));
+  try { return JSON.parse(text.substring(start, end+1)); }
+  catch(e) { throw new Error('Chybny JSON: ' + e.message + '. Text: ' + text.substring(0,150)); }
+}
+
+// ─── RENDER SHOPPING ───
+var catMeta = {
+  bilkoviny:  { label: 'Bílkoviny',        icon: '💪' },
+  zelenina:   { label: 'Zelenina',          icon: '🥦' },
+  ovoce:      { label: 'Ovoce',             icon: '🍓' },
+  mlecne:     { label: 'Mléčné výrobky',    icon: '🥛' },
+  obiloviny:  { label: 'Obiloviny & pečivo',icon: '🌾' },
+  ostatni:    { label: 'Ostatní',           icon: '🛒' }
+};
+
+function renderShopping(items) {
+  ticked = {};
+  var grouped = {};
+  items.forEach(it => {
+    var c = it.category || 'ostatni';
+    if (!grouped[c]) grouped[c] = [];
+    grouped[c].push(it);
+  });
+
+  var total = items.reduce((s, i) => s + (i.price_czk || 0), 0);
+  var sezonniCount = items.filter(i => i.source === 'sezonni').length;
+
+  var html = `
+  <button class="print-btn no-print" onclick="doPrint()">🖨️ Vytisknout nákupní seznam</button>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-lbl">Položek</div><div class="stat-val">${items.length}</div><div class="stat-sub">v seznamu</div></div>
+    <div class="stat-box"><div class="stat-lbl">Cena celkem</div><div class="stat-val">~${Math.round(total).toLocaleString('cs-CZ')} Kč</div><div class="stat-sub">z ${budget.toLocaleString('cs-CZ')} Kč</div></div>
+    <div class="stat-box"><div class="stat-lbl">Sezóní</div><div class="stat-val">${sezonniCount}</div><div class="stat-sub">čerstvých produktů</div></div>
+    <div class="stat-box"><div class="stat-lbl">Ušetříte</div><div class="stat-val">~${Math.max(0,Math.round(budget-total)).toLocaleString('cs-CZ')} Kč</div><div class="stat-sub">z rozpočtu</div></div>
+  </div>
+  <div class="card">`;
+
+  Object.keys(catMeta).forEach(cat => {
+    if (!grouped[cat] || !grouped[cat].length) return;
+    html += `<div class="cat-row">${catMeta[cat].icon} ${catMeta[cat].label}</div>`;
+    grouped[cat].forEach((item, idx) => {
+      var key = cat + '_' + idx;
+      var srcTag = item.source === 'letak'
+        ? '<span class="src-tag src-letak">leták</span>'
+        : item.source === 'sezonni'
+        ? '<span class="src-tag src-sezonni">sezóní</span>'
+        : '<span class="src-tag src-extra">doporučení</span>';
+      html += `<div class="shop-row" id="sr_${key}">
+        <div class="tick-box" id="tb_${key}" onclick="tick('${key}')"></div>
+        <div class="sr-name">${item.name}${srcTag}</div>
+        <div class="sr-amt">${item.amount}</div>
+        <div class="sr-price">~${Math.round(item.price_czk||0)} Kč</div>
+      </div>`;
+    });
+  });
+
+  html += `</div>
+  <div class="total-stripe">
+    <div class="ts-label">Odhadovaná cena celkem</div>
+    <div class="ts-val">~${Math.round(total).toLocaleString('cs-CZ')} Kč</div>
+  </div>`;
+
+  document.getElementById('nakupContent').innerHTML = html;
+  document.getElementById('nakupSub').textContent = `${items.length} položek · kliknutím odškrtejte zakoupené`;
+
+  // Build print area
+  buildPrintArea(grouped, total);
+}
+
+function tick(key) {
+  ticked[key] = !ticked[key];
+  document.getElementById('tb_' + key)?.classList.toggle('on', !!ticked[key]);
+  document.getElementById('sr_' + key)?.classList.toggle('ticked', !!ticked[key]);
+}
+
+// ─── PRINT ───
+function buildPrintArea(grouped, total) {
+  var d = new Date();
+  var dateStr = d.toLocaleDateString('cs-CZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('printMeta').textContent = `Sestaveno ${dateStr} · Sezóna: ${season} · Rozpočet: ${budget.toLocaleString('cs-CZ')} Kč`;
+
+  var catHtml = '';
+  Object.keys(catMeta).forEach(cat => {
+    if (!grouped[cat] || !grouped[cat].length) return;
+    catHtml += `<div>
+      <div class="print-cat-title">${catMeta[cat].icon} ${catMeta[cat].label}</div>`;
+    grouped[cat].forEach(item => {
+      catHtml += `<div class="print-item">
+        <span class="pi-check"></span>
+        <span class="pi-name">${item.name}</span>
+        <span class="pi-amt">${item.amount}</span>
+        <span class="pi-price">${Math.round(item.price_czk||0)} Kč</span>
+      </div>`;
+    });
+    catHtml += `</div>`;
+  });
+
+  document.getElementById('printCategories').innerHTML = catHtml;
+  document.getElementById('printTotal').innerHTML = `<span>Celkem odhadovaná cena</span><span>~${Math.round(total).toLocaleString('cs-CZ')} Kč</span>`;
+}
+
+function doPrint() {
+  // Temporarily hide app, show print area
+  document.querySelector('.layout').style.display = 'none';
+  document.getElementById('print-area').style.display = 'block';
+  window.print();
+  document.querySelector('.layout').style.display = 'grid';
+  document.getElementById('print-area').style.display = 'none';
+}
+
+// ─── RENDER RECIPES ───
+function renderRecipes(recipes) {
+  var days = ['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'];
+  var byDay = {};
+  recipes.forEach(r => {
+    var d = r.day || 'Ostatní';
+    if (!byDay[d]) byDay[d] = [];
+    byDay[d].push(r);
+  });
+
+  var html = '';
+  days.forEach(day => {
+    if (!byDay[day] || !byDay[day].length) return;
+    html += `<div class="day-block"><div class="day-heading">${day}</div><div class="meal-grid">`;
+    byDay[day].forEach((r, idx) => {
+      var key = day.replace(/\s/g,'') + '_' + idx;
+      var cls = r.meal === 'snídaně' ? 'breakfast' : 'dinner';
+      var icon = r.meal === 'snídaně' ? '🌅' : '🌙';
+      var tags = (r.tags||[]).map(t => `<span class="mc-tag">${t}</span>`).join('');
+      var steps = (r.steps||[]).map((s,i) => `<div class="step-item"><div class="step-n">${i+1}</div><div>${s}</div></div>`).join('');
+      var portions = r.persons ? `<div class="portions-grid">
+        <div class="portion-box"><div class="pb-who">💪 Vy</div><div class="pb-desc">${r.persons.muz}</div></div>
+        <div class="portion-box"><div class="pb-who">🌸 Partnerka</div><div class="pb-desc">${r.persons.zena}</div></div>
+        <div class="portion-box"><div class="pb-who">🧒 Dítě</div><div class="pb-desc">${r.persons.dite}</div></div>
+      </div>` : '';
+
+      html += `<div class="meal-card ${cls}" onclick="toggleMeal('${key}')">
+        <div class="mc-type">${icon} ${r.meal}</div>
+        <div class="mc-title">${r.title}</div>
+        <div class="mc-meta">⏱ ${r.time_min} minut</div>
+        <div class="mc-tags">${tags}</div>
+        <div class="mc-detail" id="md_${key}">
+          <div class="step-list">${steps}</div>
+          ${portions}
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  if (!html) html = `<div class="empty"><div class="empty-icon">🍽️</div><div class="empty-title">Žádné recepty</div></div>`;
+  document.getElementById('receptyContent').innerHTML = html;
+}
+
+function toggleMeal(key) {
+  document.getElementById('md_' + key)?.classList.toggle('open');
+}
+</script>
+</body>
+</html>
